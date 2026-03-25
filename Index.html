@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Anniversary Vault ❤️</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Quicksand:wght@300;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --accent: #d81b60; /* Deep Rose */
+            --soft-pink: #fce4ec;
+            --gold: #d4af37;
+            --card: rgba(255, 255, 255, 0.9); /* Slightly more opaque for readability */
+            --text: #4a0e0e;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            /* YOUR IMAGE BACKGROUND LOGIC BELOW */
+            background: linear-gradient(rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.3)), url("background.jpg");
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            background-repeat: no-repeat;
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+            text-align: center;
+        }
+
+        .section {
+            display: none;
+            min-height: 100vh;
+            padding: 60px 20px;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .active { display: flex; animation: fadeIn 0.8s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: scale(0.98); } to { opacity: 1; transform: scale(1); } }
+
+        h1, h2 { font-family: 'Dancing Script', cursive; color: var(--accent); margin-bottom: 20px; font-size: 2.8rem; text-shadow: 1px 1px 2px white; }
+
+        .btn { padding: 15px 40px; border-radius: 50px; border: none; cursor: pointer; font-weight: bold; background: var(--accent); color: white; margin: 10px; transition: 0.3s; box-shadow: 0 4px 15px rgba(216, 27, 96, 0.3); }
+        .btn:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(216, 27, 96, 0.5); background: #ad1457; }
+        .btn-outline { background: white; border: 2px solid var(--accent); color: var(--accent); }
+
+        /* --- INTRO IMPROVED --- */
+        #entrance { background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(3px); }
+        #entrance h1 { font-size: 5rem; text-shadow: 3px 3px 15px rgba(216, 27, 96, 0.2); animation: pulseHeart 2s infinite; }
+        @keyframes pulseHeart { 0% { transform: scale(1); } 50% { transform: scale(1.03); } 100% { transform: scale(1); } }
+        .intro-card { background: var(--card); padding: 40px; border-radius: 40px; box-shadow: 0 20px 40px rgba(0,0,0,0.1); border: 2px solid white; max-width: 600px; }
+        .floating-hearts { font-size: 1.5rem; position: absolute; animation: float 4s infinite linear; opacity: 0; pointer-events: none; }
+        @keyframes float { 0% { transform: translateY(10vh) rotate(0); opacity: 1; } 100% { transform: translateY(-100vh) rotate(360deg); opacity: 0; } }
+
+        /* --- DASHBOARD --- */
+        #timer { font-size: 1.3rem; font-weight: bold; color: var(--accent); margin: 25px 0; background: var(--card); padding: 25px; border-radius: 30px; width: 100%; max-width: 500px; border: 2px solid var(--soft-pink); box-shadow: 0 10px 20px rgba(0,0,0,0.05); }
+        .menu-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; width: 100%; max-width: 600px; }
+        .menu-card { background: var(--card); padding: 25px; border-radius: 30px; cursor: pointer; transition: 0.4s; border: 2px solid transparent; box-shadow: 0 8px 15px rgba(0,0,0,0.08); }
+        .menu-card:hover { transform: translateY(-5px); background: white; border-color: var(--accent); box-shadow: 0 12px 25px rgba(216, 27, 96, 0.15); }
+        .menu-card span { display: block; font-size: 2rem; margin-bottom: 10px; }
+
+        /* --- PUZZLE --- */
+        .puzzle-grid { display: grid; grid-template-columns: repeat(3, 90px); grid-template-rows: repeat(3, 90px); gap: 5px; background: white; padding: 10px; border-radius: 15px; box-shadow: 0 10px 20px rgba(0,0,0,0.1); }
+        .slot { width: 90px; height: 90px; background: #fff0f3; border: 2px dashed var(--soft-pink); border-radius: 8px; }
+        .piece { width: 90px; height: 90px; background-image: url('pic-puzzle.jpg'); background-size: 270px 270px; cursor: grab; border-radius: 8px; }
+
+        /* --- TRIVIA --- */
+        .trivia-img { width: 100%; height: 180px; object-fit: cover; border-radius: 15px; margin-bottom: 15px; filter: blur(8px); transition: 0.5s; border: 3px solid white; }
+        .unlocked { filter: blur(0) !important; border-color: var(--accent) !important; }
+
+        /* --- GALLERY --- */
+        .gallery-container { width: 100%; max-width: 1000px; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; padding: 20px; }
+        .photo-frame { background: white; padding: 10px 10px 30px 10px; border-radius: 5px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); transform: rotate(-2deg); transition: 0.3s; }
+        .photo-frame:nth-child(even) { transform: rotate(2deg); }
+        .photo-frame:hover { transform: rotate(0deg) scale(1.05); z-index: 10; }
+        .photo-frame img { width: 100%; height: 180px; object-fit: cover; }
+        .photo-frame p { font-family: 'Dancing Script', cursive; margin-top: 10px; font-size: 1.2rem; }
+
+        /* --- COUPONS --- */
+        .scroll-list { width: 100%; max-width: 500px; max-height: 500px; overflow-y: auto; padding: 10px; }
+        .list-item { background: var(--card); padding: 15px; border-radius: 20px; margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center; border: 1px solid var(--soft-pink); box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+        .redeemed { background: #f5f5f5 !important; border: 2px solid #bdbdbd !important; opacity: 0.8; transform: scale(0.95); pointer-events: none; }
+        .redeemed span { text-decoration: line-through; color: #757575; }
+        .shake { animation: shake 0.5s; }
+        @keyframes shake {
+            0% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            50% { transform: translateX(5px); }
+            75% { transform: translateX(-5px); }
+            100% { transform: translateX(0); }
+        }
+
+        /* --- LETTER & AUDIO --- */
+        .letter-box { background: rgba(255, 254, 240, 0.95); padding: 40px; border-radius: 5px; width: 95%; max-width: 600px; text-align: left; box-shadow: 5px 5px 15px rgba(0,0,0,0.1); border-left: 10px solid var(--soft-pink); position: relative; }
+        
+        .audio-controls { display: flex; flex-direction: column; align-items: center; margin-top: 30px; border-top: 1px dashed var(--soft-pink); padding-top: 20px; }
+        .play-btn { width: 60px; height: 60px; background: var(--accent); border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; color: white; font-size: 1.5rem; transition: 0.3s; animation: pulsePlay 2s infinite; }
+        .play-btn:hover { transform: scale(1.1); background: #ad1457; }
+        @keyframes pulsePlay {
+            0% { box-shadow: 0 0 0 0 rgba(216, 27, 96, 0.4); }
+            70% { box-shadow: 0 0 0 15px rgba(216, 27, 96, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(216, 27, 96, 0); }
+        }
+    </style>
+</head>
+<body>
+
+    <audio id="myVoice"><source src="voice-message.m4a" type="audio/mp4"></audio>
+
+    <div class="section active" id="entrance">
+        <div class="intro-card">
+            <h1 id="intro-title">Hi My Lovee... ❤️</h1>
+            <p style="font-size: 1.4rem; margin-bottom: 20px; color: var(--text);">Happy 4th Anniversaryy!!! 4 years since our story began on March 26, 2022. Ready to relive the moments?</p>
+            <button class="btn" onclick="startVault()">JOMMM ✨</button>
+        </div>
+    </div>
+
+    <div class="section" id="hub">
+        <h2>The Journey Dashboard</h2>
+        <div id="timer">Calculating our time...</div>
+        <div class="menu-grid">
+            <div class="menu-card" onclick="initPuzzle(); showSection('puzzle')"><span>🧩</span>Puzzle</div>
+            <div class="menu-card" onclick="showSection('trivia')"><span>💡</span>Memory Trivia</div>
+            <div class="menu-card" onclick="showSection('gallery')"><span>📸</span>Our Gallery</div>
+            <div class="menu-card" onclick="showSection('coupons')"><span>🎟️</span>Love Coupons</div>
+            <div class="menu-card" onclick="showSection('bucket')"><span>✈️</span>Bucket List</div>
+            <div class="menu-card" onclick="showSection('letter-lock')"><span>🔐</span>Secret Letter</div>
+        </div>
+    </div>
+
+    <div class="section" id="puzzle">
+        <h2>Fix Our Memory</h2>
+        <div class="puzzle-grid" id="drop-zone">
+            <div class="slot" ondrop="drop(event)" ondragover="allowDrop(event)" data-idx="0"></div>
+            <div class="slot" ondrop="drop(event)" ondragover="allowDrop(event)" data-idx="1"></div>
+            <div class="slot" ondrop="drop(event)" ondragover="allowDrop(event)" data-idx="2"></div>
+            <div class="slot" ondrop="drop(event)" ondragover="allowDrop(event)" data-idx="3"></div>
+            <div class="slot" ondrop="drop(event)" ondragover="allowDrop(event)" data-idx="4"></div>
+            <div class="slot" ondrop="drop(event)" ondragover="allowDrop(event)" data-idx="5"></div>
+            <div class="slot" ondrop="drop(event)" ondragover="allowDrop(event)" data-idx="6"></div>
+            <div class="slot" ondrop="drop(event)" ondragover="allowDrop(event)" data-idx="7"></div>
+            <div class="slot" ondrop="drop(event)" ondragover="allowDrop(event)" data-idx="8"></div>
+        </div>
+        <div id="pieces-area" style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; justify-content: center;"></div>
+        <button class="btn btn-outline" onclick="showSection('hub')">Back</button>
+    </div>
+
+    <div class="section" id="trivia">
+        <h2>Can You Guess the Memory?</h2>
+        <div style="background: white; padding: 30px; border-radius: 30px; width: 90%; max-width: 450px; box-shadow: 0 10px 30px rgba(0,0,0,0.1);">
+            <img src="trivia1.jpg" id="trivia-img" class="trivia-img">
+            <p id="trivia-prompt" style="font-weight: bold; margin-bottom: 15px;">Where did we first meet?</p>
+            <input type="text" id="trivia-ans" style="width: 100%; padding: 12px; border-radius: 20px; border: 1px solid #ccc; text-align: center; margin-bottom: 10px;">
+            <button class="btn" id="trivia-btn" onclick="checkTrivia()">Unlock This Memory</button>
+        </div>
+        <button class="btn btn-outline" onclick="showSection('hub')">Back</button>
+    </div>
+
+    <div class="section" id="gallery">
+        <h2>Every Single Moment</h2>
+        <div class="gallery-container">
+            <div class="photo-frame"><img src="photo1.jpg"><p>Our First Official Date??</p></div>
+            <div class="photo-frame"><img src="photo2.jpg"><p>Date Night</p></div>
+            <div class="photo-frame"><img src="photo3.jpg"><p>The Graduation</p></div>
+            <div class="photo-frame"><img src="photo4.jpg"><p>That One Trip</p></div>
+            <div class="photo-frame"><img src="photo5.jpg"><p>Pure Joy</p></div>
+            <div class="photo-frame"><img src="photo6.jpg"><p>Painting Love</p></div>
+            <div class="photo-frame"><img src="photo7.jpg"><p>Not so Innocent Night</p></div>
+            <div class="photo-frame"><img src="photo8.jpg"><p>Us Forever</p></div>
+            <div class="photo-frame"><img src="photo9.jpg"><p>Gallery Date</p></div>
+            <div class="photo-frame"><img src="photo10.jpg"><p>Eating Each Other ehhh</p></div>
+            <div class="photo-frame"><img src="photo11.jpg"><p>KISSSSS</p></div>
+            <div class="photo-frame"><img src="photo12.jpg"><p>Ryan & Emily Forever</p></div>
+        </div>
+        <button class="btn btn-outline" onclick="showSection('hub')">Back</button>
+    </div>
+
+    <div class="section" id="coupons">
+        <h2>Love Coupons</h2>
+        <div class="scroll-list">
+            <div class="list-item"><span>🎟️ Fancy Dinner Night</span><button class="btn btn-outline" onclick="redeemCoupon(this)">Redeem</button></div>
+            <div class="list-item"><span>🎟️ One Movie Marathon</span><button class="btn btn-outline" onclick="redeemCoupon(this)">Redeem</button></div>
+            <div class="list-item"><span>🎟️ Coffee / Boba Treat</span><button class="btn btn-outline" onclick="redeemCoupon(this)">Redeem</button></div>
+            <div class="list-item"><span>🎟️ Check In Hotel (Ehhh Salah)</span><button class="btn btn-outline" onclick="redeemCoupon(this)">Redeem</button></div>
+            <div class="list-item"><span>🎟️ One "I am Right" Card</span><button class="btn btn-outline" onclick="redeemCoupon(this)">Redeem</button></div>
+        </div>
+        <button class="btn btn-outline" onclick="showSection('hub')">Back</button>
+    </div>
+
+    <div class="section" id="bucket">
+        <h2>Our Future Together</h2>
+        <div class="scroll-list">
+            <div class="list-item"><span>✈️ Go for a trip somewhere</span><button class="btn" onclick="this.innerHTML='💖';confetti()">Vote</button></div>
+            <div class="list-item"><span>🏠 Eat everythingggg</span><button class="btn" onclick="this.innerHTML='💖';confetti()">Vote</button></div>
+            <div class="list-item"><span>📸 More Dateu & more Picturees</span><button class="btn" onclick="this.innerHTML='💖';confetti()">Vote</button></div>
+            <div class="list-item"><span>🌌 Watching Northern Lights but in our dreams lah</span><button class="btn" onclick="this.innerHTML='💖';confetti()">Vote</button></div>
+            <div class="list-item"><span>🎓 Graduation Together</span><button class="btn" onclick="this.innerHTML='💖';confetti()">Vote</button></div>
+        </div>
+        <button class="btn btn-outline" onclick="showSection('hub')">Back</button>
+    </div>
+
+    <div class="section" id="letter-lock">
+        <h2>🔐 Secret Letter</h2>
+        <p>When it All Started (DDMMYY)</p>
+        <input type="password" id="vault-pass" style="padding: 10px; border-radius: 10px; border: 1px solid #ccc; width: 200px; text-align: center; margin-bottom: 15px;">
+        <br><button class="btn" onclick="checkVault()">Open Vault</button>
+    </div>
+
+    <div class="section" id="letter-open">
+        <div class="letter-box">
+            <video id="letterVideo" style="width: 100%; border-radius: 10px; margin-bottom: 20px;" autoplay loop muted playsinline>
+                <source src="anniversary-video.mp4" type="video/mp4">
+                Your browser does not support the video tag.
+            </video>
+            <h3>My Dearest Emily aka My Cutie,</h3>
+            <p>
+                HAPPY 4TH ANNIVERSARYY, EMILYY SAYANGG! ❤️<br><br>
+                Wahh look at us noww🥹It’s crazy to look back at where we startedd compared to where we are nowww😍We've been together for 4 yearss🫶🏻4 years might sound like a long time to some people, but with you, time flew by fast hehe⚡ I’m so proud of how far we’ve come as a couple🥂🥳<br><br>
+                i often find myself looking back at our old pictures or thinking about the early days and it just reminds me how much you’ve shaped my worldd🌎💖 you have this way of making even the most basic, everyday moments feel meaningful to me whenever we're together ❤️whether we’re out on a dateu or just sitting around doing nothing, being in your presence is always my favourite✨🌈 You’re my person, my best friend, my everythingg and the only one I can truly be myself around without any filters🧸🌷yes literally *no filter* HAHAHAHHA<br><br>
+                i also want to take a moment to say im sorry for all the times i've messed up or made things difficult😔especially for the last few months😭it hasn't been easy for both of us🥹i know I’m not perfect and ive made my share of mistakes but thank you for being so patient with me and staying by my side through it all🫶🏻 im sorry for any hurt ive caused and I pwomise to keep working on myself to be the best partner I can be for youuu❤️<br><br>
+                i know i've said that i promise things will get better always, and I mean that from the bottom of my heartt🫶🏻im fully committed to us❤️no matter what challenges we face or how tired we might feel sometimes, I want you to know that im always going to choose you sayangg🥹im learning every day how to be more patient, more understanding, and more of the man you deserve to have by your side muahaha<br><br>
+                you are the first person I want to talk to when something good happens, and the only person I want to see when things go wrong😇 i truly cherish every little detail about us especially the inside jokes, the way we understand each other without saying a word, and even the "kot" and "hehe" moments that make our conversations ours and our spicy moment too eh salah🍆😚I miss you a lottt🥹😭more than I can put into words🫶🏻and I’m counting down the days until I can finally see you again⏳yayyy<br><br>
+                Bye-bye for now, Emily. Once again, i am grateful for us and i pray that everything goes well between us hehe I LOVEE YOUU AND ALWAYYS FOREVERR!💖
+            </p>
+            
+            <div class="audio-controls">
+                <p style="font-weight: bold; margin-bottom: 10px; color: var(--accent);">A special message for you: 🎧</p>
+                <div class="play-btn" id="voiceBtn" onclick="toggleVoice()">▶</div>
+            </div>
+        </div>
+        <button class="btn btn-outline" onclick="stopAudioAndReturn()">Back</button>
+    </div>
+
+    <script>
+        const startDate = new Date("2022-03-26T00:00:00");
+        const audio = document.getElementById('myVoice');
+        const playBtn = document.getElementById('voiceBtn');
+
+        function updateTimer() {
+            const now = new Date();
+            const diff = now - startDate;
+            const years = Math.floor(diff / (1000 * 60 * 60 * 24 * 365.25));
+            const days = Math.floor((diff / (1000 * 60 * 60 * 24)) % 365.25);
+            const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+            let anniv = new Date(now.getFullYear(), 2, 26);
+            if(now > anniv) anniv.setFullYear(anniv.getFullYear() + 1);
+            const toGo = Math.ceil((anniv - now) / (1000 * 60 * 60 * 24));
+            document.getElementById('timer').innerHTML = 
+                `${years}y ${days}d ${hours}h Together ❤️<br>` +
+                `<small style="font-size: 0.9rem; color: #888;">${toGo === 366 || toGo === 0 ? "Happy Anniversary!" : toGo + " days until March 26!"}</small>`;
+        }
+        setInterval(updateTimer, 1000);
+        updateTimer();
+
+        function showSection(id) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            window.scrollTo(0,0);
+        }
+
+        function toggleVoice() {
+            if (audio.paused) {
+                audio.play();
+                playBtn.innerHTML = "⏸";
+            } else {
+                audio.pause();
+                playBtn.innerHTML = "▶";
+            }
+        }
+
+        function stopAudioAndReturn() {
+            audio.pause();
+            audio.currentTime = 0;
+            playBtn.innerHTML = "▶";
+
+            const video = document.getElementById('letterVideo');
+            if(video) {
+                video.pause();
+                video.currentTime = 0;
+            }
+
+            showSection('hub');
+        }
+
+        function startVault() {
+            for(let i=0; i<25; i++) {
+                setTimeout(() => {
+                    let h = document.createElement('div');
+                    h.className = 'floating-hearts';
+                    h.innerHTML = ['❤️', '💖', '💝', '🌸'][Math.floor(Math.random()*4)];
+                    h.style.left = Math.random() * 100 + 'vw';
+                    h.style.fontSize = (Math.random() * 20 + 15) + 'px';
+                    document.body.appendChild(h);
+                    setTimeout(() => h.remove(), 4000);
+                }, i * 100);
+            }
+            confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 }, colors: ['#d81b60', '#fce4ec', '#d4af37'] });
+            setTimeout(() => showSection('hub'), 1000);
+        }
+
+        function redeemCoupon(btn) {
+            const parent = btn.parentElement;
+            parent.classList.add('shake');
+            confetti({ particleCount: 50, colors: ['#d81b60', '#ffffff'] });
+            setTimeout(() => {
+                parent.classList.remove('shake');
+                parent.classList.add('redeemed');
+                btn.innerHTML = "Redeemed ❤️";
+            }, 500);
+        }
+
+        function checkVault() {
+            if(document.getElementById('vault-pass').value === "260322") showSection('letter-open');
+            else alert("Try again! ❤️");
+        }
+
+        const trivia = [
+            { q: "Where did we first meet? Hint: 5 Words Starts with S----L", a: "SCHOOL", img: "trivia1.jpg" },
+            { q: "Where was our first kiss? Hint: 10 Words Starts with S---D--I-E", a: "SARADISE", img: "trivia2.jpg" },
+            { q: "When did it all started? Hint: 10 Words Starts with V-L--T---S", a: "VALENTINES", img: "trivia3.jpg" },
+            { q: "Guess where we took this picture? Hint: 9 Words Starts with W----LAND", a: "WUSHILAND", img: "trivia4.jpg" },
+            { q: "What about this? Hint: 10 Words Starts with P--T-B--TH", a: "PHOTOBOOTH", img: "trivia5.jpg" },
+            { q: "Last one. Say 'I LOVE YOU' Hint: whack you later if you still need a hint", a: "I LOVE YOU", img: "trivia6.jpg" }
+        ];
+        let cur = 0;
+        function checkTrivia() {
+            const ans = document.getElementById('trivia-ans').value.toUpperCase().trim();
+            if(ans === trivia[cur].a) {
+                document.getElementById('trivia-img').classList.add('unlocked');
+                confetti();
+                setTimeout(() => {
+                    cur++;
+                    if(cur < trivia.length) {
+                        document.getElementById('trivia-img').classList.remove('unlocked');
+                        document.getElementById('trivia-img').src = trivia[cur].img;
+                        document.getElementById('trivia-prompt').innerText = trivia[cur].q;
+                        document.getElementById('trivia-ans').value = "";
+                    } else {
+                        document.getElementById('trivia-prompt').innerHTML = "You remember it all! I love you! ❤️";
+                        document.getElementById('trivia-btn').style.display = "none";
+                        document.getElementById('trivia-ans').style.display = "none";
+                    }
+                }, 2000);
+            } else alert("Try again!");
+        }
+
+        function initPuzzle() {
+            const area = document.getElementById('pieces-area'); area.innerHTML = '';
+            document.querySelectorAll('.slot').forEach(s => s.innerHTML = '');
+            let p = [0,1,2,3,4,5,6,7,8]; p.sort(() => Math.random() - 0.5);
+            p.forEach(i => {
+                const d = document.createElement('div');
+                d.className = 'piece'; d.draggable = true; d.id = 'p'+i;
+                d.style.backgroundPosition = `-${(i%3)*90}px -${Math.floor(i/3)*90}px`;
+                d.ondragstart = (e) => e.dataTransfer.setData("text", e.target.id);
+                area.appendChild(d);
+            });
+        }
+        function allowDrop(e) { e.preventDefault(); }
+        function drop(e) {
+            e.preventDefault();
+            const id = e.dataTransfer.getData("text");
+            if (e.target.classList.contains('slot') && !e.target.hasChildNodes()) {
+                e.target.appendChild(document.getElementById(id));
+                let win = true;
+                document.querySelectorAll('.slot').forEach((s,i) => {
+                    if(!s.firstChild || s.firstChild.id !== 'p'+i) win = false;
+                });
+                if(win) { confetti(); alert("Perfect! ❤️"); }
+            }
+        }
+    </script>
+</body>
+</html>
